@@ -1,2 +1,10 @@
 # created by virtualenv automatically
-
+.venv/
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini
+.idea/
+.gigaide/
+settings.py
+.env
