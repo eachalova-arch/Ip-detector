@@ -1,7 +1,6 @@
 import os
 import requests
 
-
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -42,7 +41,7 @@ code = yd.create_folder("test_folder")
 if code in {201, 409}:
     print("Folder created successfully")
 else:
-    print("Folder not created: " + str(code))
+    print("Error creating folder: " + str(code))
 
 #Получаем ip адрес https://api.ipify.org/?format=json
 ip = requests.get("https://api.ipify.org/?format=json").json()["ip"]
@@ -57,12 +56,12 @@ code = yd.upload_file(f"test_folder/{city}.json", f"{city}.json")
 if code in {202, 409}:
     print("File created successfully")
 else:
-    print("File not created: " + str(code))
+    print("Error creating file: " + str(code))
 
 #Удаляем папку на Яндекс Диске
 code = yd.delete_folder("test_folder")
 if code in {200, 204}:
    print("Folder deleted successfully")
 else:
-    print("Folder not found: " + str(code))
+    print("Error deleting folder: " + str(code))
 
