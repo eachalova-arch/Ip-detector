@@ -1,5 +1,7 @@
 import os
 import requests
+import json
+import io
 
 from dotenv import load_dotenv
 
@@ -26,13 +28,14 @@ class YandexDisk:
         return response.status_code
 
     def upload_file(self, folder_name, file_path):
-        response = requests.put(f"{self.base_url}/resources/upload",
-                                params={"path": folder_name},
+        url_str = requests.get(f"{self.base_url}/resources/upload/",
+                                params={"path": f"{folder_name}", "overwrite": True},
                                 headers=self.headers)
-        return response.status_code
+        response = requests.put(url_str.json()['href'],
+                                params={"path": f"{file_path}"},
+                                headers=self.headers)
 
-    def delete_file(self, file_path):
-        pass
+        return response.status_code
 
 yd = YandexDisk(token)
 
@@ -52,16 +55,19 @@ city = requests.get(f"https://ipinfo.io/{ip}/json").json()["city"]
 #print(city)
 
 #Сохраняем информацию в файл на Яндекс Диск
-code = yd.upload_file(f"test_folder/{city}.json", f"{city}.json")
-if code in {202, 409}:
+data = json.dumps({'ip': ip, 'city': city})
+file_stream = io.BytesIO(data.encode('utf-8'))
+code = yd.upload_file(f"test_folder/{city}.json", file_stream)
+
+if code in {201, 202, 409}:
     print("File created successfully")
 else:
     print("Error creating file: " + str(code))
 
 #Удаляем папку на Яндекс Диске
-code = yd.delete_folder("test_folder")
-if code in {200, 204}:
-   print("Folder deleted successfully")
-else:
-    print("Error deleting folder: " + str(code))
+#code = yd.delete_folder("test_folder")
+#if code in {200, 204}:
+#   print("Folder deleted successfully")
+#else:
+#    print("Error deleting folder: " + str(code))
 
