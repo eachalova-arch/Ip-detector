@@ -34,8 +34,25 @@ class YandexDisk:
         else:
             return file_url.json()['href']
 
-    def upload_file(self, folder_name, file):
-        file_url =self.get_file_url(folder_name)
+    #def upload_file(self, folder_name, file):
+    #    file_url = self.get_file_url(folder_name)
+    #    if not file_url:
+    #        return None
+    #    response = requests.put(file_url,
+    #                            files={'file': file},
+    #                            headers=self.headers)
+    #    return response.status_code
+    def upload_file(self, file):
+        #Создаем папку на Яндекс Диске
+        code = self.create_folder("netology")
+        if code in {201, 409}:
+            print("Folder created successfully")
+        else:
+            print("Error creating folder: " + str(code))
+            return None
+
+        #Сохраняем информацию в файл на Яндекс Диск
+        file_url = self.get_file_url("netology/ip_city.json")
         if not file_url:
             return None
         response = requests.put(file_url,
@@ -43,31 +60,40 @@ class YandexDisk:
                                 headers=self.headers)
         return response.status_code
 
+def get_ip():
+    #Получаем ip адрес https://api.ipify.org/?format=json
+    return requests.get("https://api.ipify.org/?format=json").json()["ip"]
+
+def get_city(ip):
+    #Получаем информацию о городе https://ipinfo.io/188.242.138.63/json
+    return requests.get(f"https://ipinfo.io/{ip}/json").json()["city"]
+
 def main():
 
     token = os.getenv("YANDEX_DISK_TOKEN")
 
     yd = YandexDisk(token)
 
-    #Создаем папку на Яндекс Диске
-    code = yd.create_folder("test_folder")
-    if code in {201, 409}:
-        print("Folder created successfully")
-    else:
-        print("Error creating folder: " + str(code))
+    ##Создаем папку на Яндекс Диске
+    #code = yd.create_folder("test_folder")
+    #if code in {201, 409}:
+    #    print("Folder created successfully")
+    #else:
+    #    print("Error creating folder: " + str(code))
 
-    #Получаем ip адрес https://api.ipify.org/?format=json
-    ip = requests.get("https://api.ipify.org/?format=json").json()["ip"]
+    #Получаем ip адрес
+    ip = get_ip()
     #print(ip)
 
-    #Получаем информацию о городе https://ipinfo.io/188.242.138.63/json
-    city = requests.get(f"https://ipinfo.io/{ip}/json").json()["city"]
+    #Получаем информацию о городе
+    city = get_city(ip)
     #print(city)
 
     #Сохраняем информацию в файл на Яндекс Диск
     data = json.dumps({'ip': ip, 'city': city})
     file_stream = io.BytesIO(data.encode('utf-8'))
-    code = yd.upload_file(f"test_folder/{city}.json", file_stream)
+    #code = yd.upload_file(f"test_folder/{city}.json", file_stream)
+    code = yd.upload_file(file_stream)
 
     if code in {201, 202, 409}:
         print("File created successfully")
