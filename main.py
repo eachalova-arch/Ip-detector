@@ -36,14 +36,14 @@ class YandexDisk:
             return file_url.json()['href']
 
     def upload_file(self, folder_name: str, file_name: str, data):
-        local_filename = f"temp_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        #local_filename = f"temp_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
 
-        try:
-            with open(local_filename, 'w', encoding='utf-8') as f:
-                json.dump(data, f) #, ensure_ascii=False, indent=2, default=str)
-        except Exception as e:
-            print(f"Error creating file: {e}")
-            return 404
+        #try:
+        #    with open(local_filename, 'w', encoding='utf-8') as f:
+        #        json.dump(data, f) #, ensure_ascii=False, indent=2, default=str)
+        #except Exception as e:
+        #    print(f"Error creating file: {e}")
+        #    return 404
 
         #Создаем папку на Яндекс Диске
         code = self.create_folder(folder_name)
@@ -57,12 +57,16 @@ class YandexDisk:
         file_url = self.get_file_url(f"{folder_name}/{file_name}")
         if not file_url:
             return None
-        with open(local_filename, 'r') as f:
-            response = requests.put(file_url,
-                                files={'file': f},
+        #with open(local_filename, 'r') as f:
+        #    response = requests.put(file_url,
+        #                        files={'file': f},
+        #                        headers=self.headers)
+        #    return response.status_code
+        file_stream = io.BytesIO(data.encode('utf-8'))
+        response = requests.put(file_url,
+                                files={'file': file_stream},
                                 headers=self.headers)
-            return response.status_code
-        delete(local_filename)
+        return response.status_code
 
 def get_ip():
     #Получаем ip адрес https://api.ipify.org/?format=json
