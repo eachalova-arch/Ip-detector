@@ -2,6 +2,7 @@ import os
 import requests
 import json
 import io
+from datetime import datetime
 
 from dotenv import load_dotenv
 
@@ -34,17 +35,18 @@ class YandexDisk:
         else:
             return file_url.json()['href']
 
-    #def upload_file(self, folder_name, file):
-    #    file_url = self.get_file_url(folder_name)
-    #    if not file_url:
-    #        return None
-    #    response = requests.put(file_url,
-    #                            files={'file': file},
-    #                            headers=self.headers)
-    #    return response.status_code
-    def upload_file(self, file):
+    def upload_file(self, folder_name: str, file_name: str, data):
+        local_filename = f"temp_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+
+        try:
+            with open(local_filename, 'w', encoding='utf-8') as f:
+                json.dump(data, f) #, ensure_ascii=False, indent=2, default=str)
+        except Exception as e:
+            print(f"Error creating file: {e}")
+            return 404
+
         #Создаем папку на Яндекс Диске
-        code = self.create_folder("netology")
+        code = self.create_folder(folder_name)
         if code in {201, 409}:
             print("Folder created successfully")
         else:
@@ -52,13 +54,15 @@ class YandexDisk:
             return None
 
         #Сохраняем информацию в файл на Яндекс Диск
-        file_url = self.get_file_url("netology/ip_city.json")
+        file_url = self.get_file_url(f"{folder_name}/{file_name}")
         if not file_url:
             return None
-        response = requests.put(file_url,
-                                files={'file': file},
+        with open(local_filename, 'r') as f:
+            response = requests.put(file_url,
+                                files={'file': f},
                                 headers=self.headers)
-        return response.status_code
+            return response.status_code
+        delete(local_filename)
 
 def get_ip():
     #Получаем ip адрес https://api.ipify.org/?format=json
@@ -91,9 +95,9 @@ def main():
 
     #Сохраняем информацию в файл на Яндекс Диск
     data = json.dumps({'ip': ip, 'city': city})
-    file_stream = io.BytesIO(data.encode('utf-8'))
+    #file_stream = io.BytesIO(data.encode('utf-8'))
     #code = yd.upload_file(f"test_folder/{city}.json", file_stream)
-    code = yd.upload_file(file_stream)
+    code = yd.upload_file("netology", f"{city}.json", data)
 
     if code in {201, 202, 409}:
         print("File created successfully")
